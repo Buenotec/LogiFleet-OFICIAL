@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Valid settings blueprint
+    function isValidSettings(data) {
+      return data.keys().hasAll(['companyName', 'timezone', 'refreshInterval'])
+        && data.companyName is string && data.companyName.size() <= 256
+        && data.timezone is string && data.timezone.size() <= 128
+        && data.refreshInterval is number && data.refreshInterval >= 1 && data.refreshInterval <= 86400
+        // optional or other standard fields in schema
+        && (!data.keys().hasAny(['alertAttention']) || (data.alertAttention is number && data.alertAttention >= 0))
+        && (!data.keys().hasAny(['alertCritical']) || (data.alertCritical is number && data.alertCritical >= 0))
+        && (!data.keys().hasAny(['showLogo']) || data.showLogo is bool)
+        && (!data.keys().hasAny(['logoUrl']) || (data.logoUrl is string && data.logoUrl.size() <= 2048))
+        && (!data.keys().hasAny(['notifications']) || data.notifications is map)
+        && (!data.keys().hasAny(['notificationEmails']) || (data.notificationEmails is list && data.notificationEmails.size() <= 100))
+        && (!data.keys().hasAny(['notificationWhatsapps']) || (data.notificationWhatsapps is list && data.notificationWhatsapps.size() <= 100))
+        && (!data.keys().hasAny(['reportFrequency']) || (data.reportFrequency is string && data.reportFrequency.size() <= 128))
+        && (!data.keys().hasAny(['lastSentDate']) || (data.lastSentDate == null || (data.lastSentDate is string && data.lastSentDate.size() <= 128)))
+        && (!data.keys().hasAny(['requiredDocuments']) || (data.requiredDocuments is list && data.requiredDocuments.size() <= 50))
+        && (!data.keys().hasAny(['exportFormat']) || (data.exportFormat is string && data.exportFormat.size() <= 128))
+        && (!data.keys().hasAny(['includeCharts']) || data.includeCharts is bool)
+        && (!data.keys().hasAny(['digitalSignature']) || data.digitalSignature is bool)
+        && (!data.keys().hasAny(['twoFactor']) || data.twoFactor is bool)
+        && (!data.keys().hasAny(['auditLogs']) || data.auditLogs is bool)
+        && (!data.keys().hasAny(['updatedAt']) || (data.updatedAt is string && data.updatedAt.size() <= 128));
+    }
+
+    match /settings/{settingId} {
+      allow read: if isValidId(settingId);
+      allow create: if isValidId(settingId) && isValidSettings(incoming());
+      allow update: if isValidId(settingId) && isValidSettings(incoming());
+      allow delete: if false; // Settings should never be deleted
+    }
+  }
+}

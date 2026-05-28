@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", sans-serif;
+  
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/70 backdrop-blur-xl border border-white/20 shadow-xl;
+  }
+  
+  .glass-dark {
+    @apply bg-slate-900/70 backdrop-blur-xl border border-white/10 shadow-xl;
+  }
+
+  .glass-card {
+    @apply bg-white/40 backdrop-blur-md border border-white/30 shadow-sm hover:shadow-md transition-all duration-300;
+  }
+}
+
+@layer base {
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    aside, header, .filters-section {
+      display: none !important;
+    }
+    main {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .bg-white {
+      background-color: white !important;
+    }
+    table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+    }
+    th, td {
+      border: 1px solid #e2e8f0 !important;
+      padding: 8px !important;
+      font-size: 8pt !important;
+    }
+    .sticky {
+      position: static !important;
+    }
+  }
+
+  /* Leaflet Customizations */
+  .leaflet-popup-content-wrapper {
+    @apply !rounded-3xl !p-0 !bg-white/90 !backdrop-blur-xl !border !border-white/50 !shadow-2xl;
+  }
+  .leaflet-popup-tip {
+    @apply !bg-white/90 !backdrop-blur-xl;
+  }
+  .leaflet-popup-content {
+    @apply !m-0 !w-auto;
+  }
+  .leaflet-container {
+    @apply !font-sans;
+  }
+}
